@@ -27,7 +27,7 @@ test("导出名与注入项符合 DSH 约定", () => {
 
 test("注册三个工具，名字与预期一致", () => {
   const tools = collect({ enabled: true })
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["step_sessions", "step_status", "stepfun-chat"])
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["stepfun_chat", "stepfun_sessions", "stepfun_status"])
 })
 
 test("每个工具都有描述、参数 schema 与输出 schema", () => {
@@ -39,8 +39,8 @@ test("每个工具都有描述、参数 schema 与输出 schema", () => {
   }
 })
 
-test("stepfun-chat 必填 prompt，且不接受未知参数", () => {
-  const t = collect({ enabled: true }).find((x) => x.name === "stepfun-chat")
+test("stepfun_chat 必填 prompt，且不接受未知参数", () => {
+  const t = collect({ enabled: true }).find((x) => x.name === "stepfun_chat")
   assert.deepEqual(t.parameters.required, ["prompt"])
   assert.equal(t.parameters.additionalProperties, false)
   assert.equal(t.parameters.properties.timeout_ms.type, "number")
@@ -58,13 +58,13 @@ test("配置合并：缺省值、数字兜底、空串回落到默认目录", ()
   assert.equal(c.enabled, true)
 })
 
-test("stepfun-chat 拒绝相对路径与不存在的文件", async () => {
-  const t = collect({ enabled: true }).find((x) => x.name === "stepfun-chat")
+test("stepfun_chat 拒绝相对路径与不存在的文件", async () => {
+  const t = collect({ enabled: true }).find((x) => x.name === "stepfun_chat")
   await assert.rejects(() => t.execute({ prompt: "hi", files: ["relative.txt"] }, { signal: undefined }), /绝对路径/)
   await assert.rejects(() => t.execute({ prompt: "hi", files: ["C:/definitely/not/here.pdf"] }, { signal: undefined }), /不存在/)
 })
 
-test("stepfun-chat 拒绝空 prompt", async () => {
-  const t = collect({ enabled: true }).find((x) => x.name === "stepfun-chat")
+test("stepfun_chat 拒绝空 prompt", async () => {
+  const t = collect({ enabled: true }).find((x) => x.name === "stepfun_chat")
   await assert.rejects(() => t.execute({ prompt: "   " }, { signal: undefined }), /不能为空/)
 })

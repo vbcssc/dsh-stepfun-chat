@@ -29,11 +29,11 @@ You exceeded your current quota, please check your plan and billing details
 
 | 工具 | 做什么 |
 |---|---|
-| `stepfun-chat` | 把任务交给 Step 5，返回产出正文、状态、会话 id 与可直接打开的 URL |
-| `step_sessions` | 列出侧边栏会话（标题 + 路径 + 当前是否打开），拿标题或 id 给 `stepfun-chat` 续跑 |
-| `step_status` | 诊断：调试端口、Chrome 路径、专用 profile、页面是否打开、是否已登录 |
+| `stepfun_chat` | 把任务交给 Step 5，返回产出正文、状态、会话 id 与可直接打开的 URL |
+| `stepfun_sessions` | 列出侧边栏会话（标题 + 路径 + 当前是否打开），拿标题或 id 给 `stepfun_chat` 续跑 |
+| `stepfun_status` | 诊断：调试端口、Chrome 路径、专用 profile、页面是否打开、是否已登录 |
 
-`stepfun-chat` 的参数：`prompt`（必填）、`files`（本地绝对路径，随任务上传）、`session`（续跑已有会话）、`timeout_ms`（默认 300000）。
+`stepfun_chat` 的参数：`prompt`（必填）、`files`（本地绝对路径，随任务上传）、`session`（续跑已有会话）、`timeout_ms`（默认 300000）。
 
 ## 命令行（也就是那个「客户端」）
 
@@ -87,7 +87,7 @@ dsh plugin --profile desktop add "link:D:\path\to\dsh-stepfun-chat"
 
 1. **页面改版会失效。** 选择器集中在 `lib/bridge.mjs` 的 `SEL` 和 `lib/step-client.mjs` 的 `READ_*` 常量里，改这一处即可。
 2. **单窗口串行。** 和豆包一样，同一个浏览器只有一套输入框；并发调用会互相抢。
-3. **要登录。** 未登录时 `step_status` 报 `loggedIn:false`，界面停在登录墙。
+3. **要登录。** 未登录时 `stepfun_status` 报 `loggedIn:false`，界面停在登录墙。
 4. **额度由账号决定。** 插件只负责把任务交出去，余额用完是平台行为。
 5. **长任务按分钟计。** Step 5 是 agent，会自己规划步骤；`timeout_ms` 默认给到 5 分钟。
 
@@ -95,8 +95,8 @@ dsh plugin --profile desktop add "link:D:\path\to\dsh-stepfun-chat"
 
 | 现象 | 先看 | 处理 |
 |---|---|---|
-| `找不到输入框（composer）` | `step_status` 的 `loggedIn` / `url` | 在专用 Chrome 窗口里登录一次 |
-| `连上了 CDP，但没找到 studio.stepfun.com 的页面` | `step_status` 的 `pageFound` | 插件会自动开页签；若端口被别的程序占用就换 `cdpPort` |
+| `找不到输入框（composer）` | `stepfun_status` 的 `loggedIn` / `url` | 在专用 Chrome 窗口里登录一次 |
+| `连上了 CDP，但没找到 studio.stepfun.com 的页面` | `stepfun_status` 的 `pageFound` | 插件会自动开页签；若端口被别的程序占用就换 `cdpPort` |
 | 端口通但页面一直空 | 专用 profile 里已有的 Chrome | 先完全退出那个 Chrome（同 profile 不能双开），再重试 |
 | 任务跑完但 `text` 为空 | 页面本身 | 用返回的 `url` 打开看，通常是任务在界面上仍在收尾 |
 
