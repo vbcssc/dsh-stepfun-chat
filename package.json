@@ -1,0 +1,43 @@
+{
+  "name": "dsh-stepfun-chat",
+  "version": "0.1.0",
+  "description": "把阶跃星辰 StepFun 的网页版 AI Studio（studio.stepfun.com）接进 DeepSeek Harness：stepfun-chat 让 Step 5 执行任务并拿回结果，step_sessions 列出会话，step_status 定位故障。基于 CDP 驱动本机 Chrome、复用已登录的会话，不需要 API Key。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "stepfun",
+    "阶跃星辰",
+    "step-5",
+    "studio",
+    "cdp",
+    "browser-automation"
+  ],
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./bridge": "./lib/bridge.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "tools",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "task": "node tools/task.mjs",
+    "sessions": "node tools/sessions.mjs",
+    "test": "node --test tests/plugin.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
