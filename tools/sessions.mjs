@@ -35,6 +35,7 @@ const bridge = new StepBridge({
   port: Number(req.cdpPort) || DEFAULT_CDP_PORT,
   chromeExe: req.chromeExe,
   profileDir: req.profileDir,
+  appMode: req.appMode !== false,
 })
 try {
   await bridge.connect()

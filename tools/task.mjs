@@ -92,6 +92,7 @@ const bridge = new StepBridge({
   port: Number(req.cdpPort) || DEFAULT_CDP_PORT,
   chromeExe: req.chromeExe,
   profileDir: req.profileDir,
+  appMode: req.appMode !== false,
   newTaskPerCall: req.newTask !== false,
 })
 const started = Date.now()

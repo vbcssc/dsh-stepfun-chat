@@ -2,6 +2,14 @@
 
 把阶跃星辰网页版 **AI Studio**（studio.stepfun.com）接进 DeepSeek Harness：让 agent 把任务交给 **Step 5** 执行，拿回成品。
 
+## 窗口形态
+
+拉起 Chrome 时用 `--app=<siteUrl>`，窗口没有地址栏、没有标签页，看起来就是一个
+阶跃客户端。想换回普通浏览器窗口就把配置里的 `appMode` 设成 `false`。
+
+`--app` 窗口可能不在前台，CDP 的输入会被丢掉，所以发送前会先把页面提到前台并
+打开焦点仿真；第一次输入没进输入框时还会重试一次。
+
 ## 为什么封的是网页，不是那个 exe
 
 桌面版 StepCode 走 Step Plan 套餐配额。实测同账号在桌面端发一条消息直接失败：
