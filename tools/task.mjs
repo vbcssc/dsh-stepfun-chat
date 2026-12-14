@@ -77,11 +77,15 @@ if (opts.stdinJson) {
       chromeExe: j.chromeExe ?? req.chromeExe,
       profileDir: j.profileDir ?? req.profileDir,
       newTask: j.newTask ?? req.newTask,
+      // 异步提交与只读取结果要用，不属于上面那批业务字段
+      action: j.action,
+      wait: j.wait,
     }
   }
 }
 
-if (!req.prompt || !String(req.prompt).trim()) {
+// read 模式只读已有会话，不需要 prompt
+if (req.action !== "read" && (!req.prompt || !String(req.prompt).trim())) {
   const msg = "缺少指令"
   if (opts.json) console.log(JSON.stringify({ ok: false, error: msg }))
   else console.error(msg + '。用法: node tools/task.mjs "<指令>"')
@@ -98,11 +102,24 @@ const bridge = new StepBridge({
 const started = Date.now()
 try {
   await bridge.connect()
+  if (req.action === "read") {
+    const key = req.session ? String(req.session) : ""
+    if (!key) throw new Error("read 需要 session（上一次调用返回的 conversationId）")
+    const t0 = Date.now()
+    const r = await bridge.readSessionAnswer(key, { timeoutMs: Number(req.timeoutMs) || 300000 })
+    if (opts.json) {
+      console.log(JSON.stringify({ ok: true, ms: Date.now() - t0, answer: r.text, status: r.status, conversationId: r.conversationId, pending: Boolean(r.pending) }))
+    } else {
+      console.log(r.text)
+    }
+    process.exitCode = 0
+  } else {
   const res = await bridge.runTask({
     prompt: String(req.prompt),
     files: Array.isArray(req.files) ? req.files.filter(Boolean) : [],
     session: req.session ? String(req.session) : undefined,
     timeoutMs: Number(req.timeoutMs) || 300000,
+    wait: req.wait !== false,
   })
   const ms = Date.now() - started
   if (opts.json) {
@@ -116,12 +133,14 @@ try {
       url: res.url,
       truncated: res.truncated,
       assumed: res.assumed,
+      pending: Boolean(res.pending),
     }, null, 2))
   } else {
     console.log(res.text)
     console.error("[状态] " + res.status + "  (" + (ms / 1000).toFixed(1) + "s)")
   }
   process.exitCode = 0
+  }
 } catch (e) {
   if (opts.json) console.log(JSON.stringify({ ok: false, error: String(e?.message || e), partial: e?.answer || "" }, null, 2))
   else console.error("❌ " + (e?.message || e))

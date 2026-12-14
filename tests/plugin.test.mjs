@@ -39,11 +39,14 @@ test("每个工具都有描述、参数 schema 与输出 schema", () => {
   }
 })
 
-test("stepfun_chat 必填 prompt，且不接受未知参数", () => {
+test("stepfun_chat 不接受未知参数，支持异步提交与只读取结果", () => {
   const t = collect({ enabled: true }).find((x) => x.name === "stepfun_chat")
-  assert.deepEqual(t.parameters.required, ["prompt"])
+  // prompt 不再是硬必需：read: true 只读会话、不提交任何东西
+  assert.deepEqual(t.parameters.required ?? [], [])
   assert.equal(t.parameters.additionalProperties, false)
   assert.equal(t.parameters.properties.timeout_ms.type, "number")
+  assert.equal(t.parameters.properties.wait.type, "boolean")
+  assert.equal(t.parameters.properties.read.type, "boolean")
 })
 
 test("enabled: false 时不注册任何工具", () => {
